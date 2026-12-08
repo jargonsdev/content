@@ -9,10 +9,11 @@ Content is kept separate from the website application so contributors can propos
 Content is grouped by content type:
 
 ```text
-dictionary/  Dictionary entries in MDX (available now)
+articles/    Learning articles in MDX
+dictionary/  Dictionary entries in MDX
 ```
 
-Each category has its own format and validation rules. The dictionary format below is currently in use. Article and clip formats will be documented here when those collections are introduced.
+Each category has its own format and validation rules. The formats below are currently in use.
 
 ## Dictionary Entries
 
@@ -28,16 +29,48 @@ title: "Example Term"
 Explain the term in clear, direct language. Add examples where they help readers understand it.
 ```
 
-Keep entries focused and accessible. Use headings and lists to organize longer explanations, and fenced code blocks with a language identifier for code examples. Do not add Astro layout paths, page URLs, or other application-specific presentation settings; the website controls how content is rendered. Guidance for additional resource types will be added as those collections are introduced.
+Keep entries focused and accessible. Use lists to organize longer explanations, and fenced code blocks with a language identifier for code examples.
+
+## Articles
+
+Create one `.mdx` file per article in `articles/`. Use a lowercase, hyphen-separated filename that represents the article's URL slug.
+
+Articles support structured frontmatter for publishing and discovery:
+
+```mdx
+---
+title: "Article Title"
+description: "A short summary of the article."
+canonicalUrl: "https://example.com/original-article"
+publishedAt: "2026-12-08"
+author:
+  github: username
+cover:
+  url: "https://example.com/cover-image.webp"
+  alt: "Cover image description"
+tags:
+  - education
+relatedWords:
+  - related-term
+---
+
+Write the article body in MDX.
+```
+
+Keep `title`, `description`, `publishedAt`, and `author` meaningful and accurate. `canonicalUrl` identifies where a republished article originated, `cover` supplies presentation metadata, `tags` helps with discovery, and `relatedWords` can link the article to dictionary entries.
 
 ## Contributing
+
+We recommend using the [jargons.dev editor](https://jargons.dev/editor) for contributions across content types. It provides a guided way to add new learning content or sugge   st improvements to existing entries.
+
+You can also contribute directly through GitHub:
 
 1. Fork this repository and create a branch.
 2. Add or edit content in the appropriate category directory.
 3. Check that filenames, frontmatter, and content follow the category's documented format.
 4. Open a pull request against `main` and describe the content change.
 
-You do not need to modify or run the jargons.dev application to contribute content. The in-app editor is being updated to submit contributions to this repository; until that integration is available, submit a pull request here.
+You do not need to modify or run the jargons.dev application to contribute content.
 
 ## Publishing
 
