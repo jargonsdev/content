@@ -1,0 +1,112 @@
+---
+title: 'Getting Started with MDX'
+description: >-
+  Understand MDX as Markdown enhanced with components, imports, and framework
+  integrations for component-driven documentation.
+canonicalUrl: 'https://blog.logrocket.com/getting-started-with-mdx-and-vue-js-nuxt-js/'
+publishedAt: '2020-10-14'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/gettingstartedwithmdxandvuenuxt-d077ab4c-7e47-4943-bbcf-8f5481872beb.webp'
+  alt: 'Markdown and JSX component illustration'
+tags:
+  - mdx
+  - markdown
+  - documentation
+relatedWords:
+  - markdown
+  - javascript
+  - component
+---
+
+MDX extends Markdown with component imports and embedded UI code. It is useful when a document needs to do more than render paragraphs and headings while still keeping authoring close to Markdown.
+
+With MDX, a document can import a chart, callout, interactive demo, code playground, or framework component.
+
+## What MDX adds
+
+Markdown is a compact authoring format for text and headings. MDX keeps that format and allows it to compose with components at build time:
+
+```mdx
+import Callout from "../components/Callout.astro";
+
+# API guide
+
+<Callout tone="warning">
+  Never expose a server secret in a browser component.
+</Callout>
+
+Markdown continues to work normally.
+```
+
+The exact component syntax depends on the framework, but the architectural idea is consistent: Markdown supplies content structure, and components supply richer behavior or presentation.
+
+## Features
+
+MDX can:
+
+- import components into Markdown documents;
+- render `.mdx` documents through framework loaders or content loaders;
+- replace normal Markdown elements with custom components;
+- embed live examples with framework integrations;
+- keep compilation outside the browser runtime;
+- produce a generated component or compiled document as part of the build.
+
+That final property is important. The MDX compiler turns an authored document into framework output during build or development; it does not require an interpretation layer to execute the Markdown in the browser.
+
+## Framework integration
+
+The original Vue and Nuxt setup used Webpack loaders and framework modules. Modern integrations differ by framework version, so the important pattern is the loader or content pipeline:
+
+1. recognize `.mdx` files;
+2. compile MDX to framework output;
+3. map framework components to custom tags or imports;
+4. expose the compiled result as a page or component;
+5. provide build-time configuration for routing and metadata.
+
+In Astro, for example, MDX support can compile an article as part of a content collection and pass its metadata through a schema. In React-based systems, MDX output is typically converted to a React component tree. In Vue systems, loaders or content modules provide a Vue-compatible component.
+
+## Import components
+
+A component can encapsulate repeated document behavior:
+
+```mdx
+import Metric from "../components/Metric.jsx";
+
+<Metric label="Response time" value="120 ms" />
+```
+
+The call makes the document more expressive than plain HTML. It also lets the document focus on content while the component owns styling and behavior.
+
+Custom components should be used carefully. If every paragraph becomes a component, the authoring and maintenance complexity can outweigh the benefit.
+
+## Component mapping
+
+Many systems support replacing standard Markdown elements:
+
+```js
+const components = {
+  h1: ArticleTitle,
+  a: ArticleLink,
+  code: CodeBlock,
+};
+```
+
+This pattern allows a codebase to centralize design decisions while authors continue writing Markdown. It is especially useful for technical documentation, dictionaries, and article collections.
+
+## When to use MDX
+
+MDX is a strong fit when:
+
+- documentation contains reusable interactive examples;
+- authors need components for callouts or diagrams;
+- content and code share the same repository;
+- a build system can provide a typed metadata layer;
+- the editor and preview environments support component syntax.
+
+Consider plain Markdown when content is mostly prose or when adding components would require every publishing tool to understand framework-specific imports.
+
+For jargons.dev, MDX provides the bridge between dictionary-like terminology and rich software-explanation articles. Markdown keeps the writing approachable; imports and components make examples, links, and interactive concepts possible without forcing content into plain HTML.
+
+_Originally published by Kelvin Omereshone on the LogRocket Blog. Read the original: [Getting started with MDX and Vue.js/Nuxt.js](https://blog.logrocket.com/getting-started-with-mdx-and-vue-js-nuxt-js/)._
