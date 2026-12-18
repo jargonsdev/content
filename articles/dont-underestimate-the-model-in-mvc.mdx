@@ -1,0 +1,120 @@
+---
+title: 'Don''t Underestimate the Model in MVC'
+description: >-
+  Learn why models should own data shape, validation, and domain behavior instead
+  of becoming passive data containers.
+canonicalUrl: 'https://blog.logrocket.com/dont-underestimate-the-model-in-mvc/'
+publishedAt: '2021-03-04'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/mvc-9c9dfd3b-b5d1-4649-ae74-18b3480dcedf.webp'
+  alt: 'MVC model responsibility illustration'
+tags:
+  - architecture
+  - mvc
+  - software-design
+relatedWords:
+  - mvc
+  - model
+  - model-view-controller
+  - data-structure
+---
+
+Model-View-Controller separates an application into three broadly responsible areas:
+
+- the **model** represents domain data and behavior;
+- the **view** presents information to a user;
+- the **controller** coordinates requests, models, and views.
+
+Many applications use only the first meaning of “model”: a data object with properties. That is a significant underuse of the pattern.
+
+## A model has three responsibilities
+
+A mature model can represent:
+
+1. the shape of the data;
+2. validation and domain rules;
+3. operations that act on that data.
+
+For example, a `User` model may contain an ID, name, and email address. It may also ensure that an email is valid and unique, and expose operations that find or update users.
+
+```js
+const User = {
+  attributes: {
+    id: {
+      type: "string",
+      required: true,
+    },
+    name: {
+      type: "string",
+      allowNull: true,
+    },
+    emailAddress: {
+      type: "string",
+      required: true,
+      isEmail: true,
+      unique: true,
+    },
+  },
+};
+```
+
+Framework syntax differs, but the architectural idea remains the same: constraints belonging to the data should live with the data.
+
+## Keep validation close to domain state
+
+Validation rules are frequently placed inside controllers. This creates a problem: every controller that writes the model must remember to enforce the same rules.
+
+If a model validates itself before persistence, then create, update, import, and background-job paths all receive the same constraints.
+
+This does not mean every UI validation belongs in the model. A view may validate a form immediately for feedback, but server-side domain validation must remain authoritative.
+
+## Let the model perform data operations
+
+A model can expose operations that encode domain behavior:
+
+```js
+class Article {
+  constructor({ title, status }) {
+    this.title = title;
+    this.status = status;
+  }
+
+  publish() {
+    if (!this.title) {
+      throw new Error("Cannot publish an article without a title");
+    }
+
+    this.status = "published";
+  }
+}
+```
+
+A controller should then coordinate the operation rather than implement every rule itself:
+
+```js
+const article = await Article.findById(request.params.id);
+article.publish();
+await article.save();
+return response.redirect(`/articles/${article.id}`);
+```
+
+## Keep lean controllers
+
+Lean controllers are easier to change because they do not contain every business rule. They should:
+
+- read or parse request input;
+- invoke the appropriate domain operation;
+- map the result or error into a response;
+- coordinate views or response serialization.
+
+Models should not depend on HTTP request objects or presentation code. Controllers can pass primitive values or commands into the model, then decide how to present the outcome.
+
+## MVC boundaries are not file names
+
+MVC is an architectural principle, not a guarantee that any folder named `models` contains good domain behavior. Two systems can use the same framework and have very different quality depending on where responsibilities actually live.
+
+A useful test is to ask: “What would break if this controller were removed?” If all business behavior is inside it, the model is likely too passive. Move domain shape and decisions into domain objects, and let the controller connect those objects to the transport and presentation layers.
+
+_Originally published by Kelvin Omereshone on the LogRocket Blog. Read the original: [Don't underestimate the model in MVC](https://blog.logrocket.com/dont-underestimate-the-model-in-mvc/)._
