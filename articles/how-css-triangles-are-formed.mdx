@@ -1,0 +1,130 @@
+---
+title: 'How CSS Triangles Are Formed'
+description: >-
+  Learn how borders create CSS triangles and how to adjust direction, size,
+  and color with border properties.
+canonicalUrl: 'https://codeburst.io/how-css-triangles-are-formed-c39578a2c164'
+publishedAt: '2019-07-01'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/0-hh4trifrnctkmjek-8b576f07-308a-4839-bae1-eeded141e9f8.webp'
+  alt: 'CSS triangle formation illustration'
+tags:
+  - css
+  - web-design
+  - borders
+relatedWords:
+  - css
+  - border
+  - pseudo-element
+---
+
+A CSS triangle is usually an empty element with borders set to produce a triangular shape. The technique works because browser borders meet at diagonal corners when an element has no width or height.
+
+## Start with four borders
+
+Create an element and give it a transparent border on every side:
+
+```css
+.triangle {
+  width: 0;
+  height: 0;
+  border-top: 40px solid transparent;
+  border-right: 40px solid transparent;
+  border-bottom: 40px solid transparent;
+  border-left: 40px solid transparent;
+}
+```
+
+Every border is currently transparent, so no triangle is visible. Add color to one border:
+
+```css
+.triangle {
+  width: 0;
+  height: 0;
+  border-top: 40px solid transparent;
+  border-right: 40px solid transparent;
+  border-bottom: 40px solid transparent;
+  border-left: 40px solid rebeccapurple;
+}
+```
+
+The colored left border now points to the right. The orientation is opposite the colored border:
+
+- `border-top: 40px solid` points downward.
+- `border-bottom: 40px solid` points upward.
+- `border-left: 40px solid` points right.
+- `border-right: 40px solid` points left.
+
+## Understand the dimensions
+
+The remaining border width controls the triangle's base and altitude. Two 40-pixel side borders create an 80-pixel-wide horizontal base, while the colored border determines the visible height.
+
+A simple right-pointing triangle can be written as:
+
+```css
+.triangle-right {
+  width: 0;
+  height: 0;
+  border-top: 40px solid transparent;
+  border-bottom: 40px solid transparent;
+  border-left: 40px solid rebeccapurple;
+}
+```
+
+A downward triangle is:
+
+```css
+.triangle-down {
+  width: 0;
+  height: 0;
+  border-left: 40px solid transparent;
+  border-right: 40px solid transparent;
+  border-top: 40px solid rebeccapurple;
+}
+```
+
+A smaller top border and larger side borders produce a shallower or wider triangle, while swapping the axis creates the opposite direction.
+
+## Build triangles with pseudo-elements
+
+Many interface indicators do not need real DOM elements. They can be drawn with `::before` or `::after`:
+
+```css
+.menu-toggle {
+  position: relative;
+}
+
+.menu-toggle::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid currentColor;
+  transform: translateX(-50%);
+}
+```
+
+Using `currentColor` makes the pseudo-element follow the component's text color.
+
+## When to use a border triangle
+
+The technique is useful for small arrows, menu indicators, tooltips, and decorative triangles. For complex or scalable illustrations, an inline SVG or a CSS clip path may provide clearer geometry:
+
+```css
+.triangle-clippath {
+  width: 80px;
+  height: 80px;
+  background: rebeccapurple;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+```
+
+`clip-path` is also easier to read for triangles that require precise proportions, but border triangles remain compact and useful for CSS-only interface details.
+
+_Originally published by Kelvin Omereshone on CodeBurst. Read the original: [How CSS triangles are formed](https://codeburst.io/how-css-triangles-are-formed-c39578a2c164)._
