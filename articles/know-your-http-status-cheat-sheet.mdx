@@ -1,0 +1,104 @@
+---
+title: 'Know Your HTTP Status: A Cheat Sheet for HTTP Status Codes'
+description: >-
+  A practical guide to HTTP status-code groups and how to choose the right
+  response for REST APIs.
+canonicalUrl: 'https://codeburst.io/know-your-http-status-a-cheat-sheet-for-http-status-codes-5fb43863e589'
+publishedAt: '2019-03-27'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/0-xo5uog9tj-m-livk-2bc7f466-d028-48f6-b50a-45d3663270e6.webp'
+  alt: 'HTTP status code groups illustration'
+tags:
+  - http
+  - rest
+  - api
+relatedWords:
+  - http-status-code
+  - api
+  - rest
+---
+
+Every HTTP response communicates an outcome. A status code gives clients and intermediate software a standardized way to understand whether a request succeeded, needs another action, contains an invalid value, or failed on the server.
+
+## The five status families
+
+### 1xx: Informational
+
+Informational responses describe protocol-level interim states. They are useful for HTTP implementations but are uncommon in application-level API work.
+
+### 2xx: Success
+
+- `200 OK`: the request succeeded and the response contains a representation.
+- `201 Created`: a new resource was created.
+- `202 Accepted`: the server accepted work that may finish asynchronously.
+- `204 No Content`: the operation succeeded but there is no response body.
+
+A `POST` that creates a resource should typically return `201`. A successful delete may return `204`. Do not return `200` for every operation merely because the request reached the server.
+
+### 3xx: Redirection
+
+Redirection responses tell the client to make a request elsewhere or using another method. They are important for URL changes and redirects, but some APIs avoid redirecting resources that should be handled explicitly.
+
+### 4xx: Client errors
+
+- `400 Bad Request`: the syntax or payload is malformed.
+- `401 Unauthorized`: authentication is missing or invalid.
+- `403 Forbidden`: the client is authenticated but not allowed to perform the action.
+- `404 Not Found`: the resource does not exist or is hidden from the caller.
+- `409 Conflict`: the request conflicts with the resource's current state.
+- `422 Unprocessable Entity`: the payload is understandable but semantically invalid.
+- `429 Too Many Requests`: the client exceeded a rate limit.
+
+The distinction between `401` and `403` is important. `401` means identity could not be established. `403` means the identity is known but lacks permission.
+
+### 5xx: Server errors
+
+- `500 Internal Server Error`: an unexpected server failure occurred.
+- `502 Bad Gateway`: an upstream server returned an invalid response.
+- `503 Service Unavailable`: the server cannot currently handle the request.
+- `504 Gateway Timeout`: an upstream server did not respond in time.
+
+A server should not expose stack traces or internal database details in a `500` response. Use a stable public error code and retain technical details in logs.
+
+## Example API flow
+
+```http
+GET /articles/missing
+
+404 Not Found
+Content-Type: application/json
+
+{
+  "error": "article_not_found",
+  "message": "The requested article could not be found"
+}
+```
+
+```http
+POST /articles
+
+201 Created
+Location: /articles/123
+
+{
+  "id": "123",
+  "title": "A New Article"
+}
+```
+
+A consistent response contract makes a REST API easier to consume. Clients can rely on the status family for broad behavior and use structured fields for application-specific details.
+
+## Practical rules
+
+- Use `404` for an unavailable resource, but consider privacy before revealing whether a private resource exists.
+- Use `400` for malformed JSON or missing required fields that belong to request parsing.
+- Use `422` when the payload is valid HTTP but fails domain validation.
+- Use `401` and `403` deliberately; do not collapse them into `403` for every authentication problem.
+- Use `429` and include retry information when the server supports rate limits.
+- Never use `200` for an application failure because it hides the outcome from HTTP-aware infrastructure.
+
+Status codes are small, standardized contracts. Choosing them carefully helps browsers, API clients, proxies, caches, monitoring systems, and developers interpret the same response consistently.
+
+_Originally published by Kelvin Omereshone on CodeBurst. Read the original: [Know Your HTTP Status — A cheat sheet for HTTP Status Codes](https://codeburst.io/know-your-http-status-a-cheat-sheet-for-http-status-codes-5fb43863e589)._
