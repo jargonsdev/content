@@ -1,0 +1,156 @@
+---
+title: 'Want to Fetch? Use fetch()'
+description: >-
+  A practical introduction to the browser Fetch API for GET and POST requests,
+  JSON data, errors, and HTTP responses.
+canonicalUrl: 'https://codeburst.io/want-to-fetch-use-fetch-2a44184b753b'
+publishedAt: '2019-04-23'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/0-twfnhvfi7dc-6vma-05a19588-1547-4267-82f8-1940214a42a8.webp'
+  alt: 'Browser Fetch API illustration'
+tags:
+  - javascript
+  - api
+  - browser
+relatedWords:
+  - fetch-api
+  - asynchronous
+  - promise
+  - api
+---
+
+The browser's `fetch()` function sends HTTP requests and returns a promise. It provides a unified API for retrieving remote JSON, submitting form data, downloading resources, and communicating with backend services.
+
+## A basic GET request
+
+```js
+const response = await fetch("https://api.example.com/articles");
+
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status}`);
+}
+
+const articles = await response.json();
+```
+
+`fetch()` resolves when it receives a response, including HTTP error responses such as `404` and `500`. It rejects primarily for network-level failures or an invalid request configuration. This is why checking `response.ok` is important.
+
+## Sending JSON
+
+A `POST` request can send JSON with the method and headers options:
+
+```js
+const response = await fetch("https://api.example.com/articles", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    title: "A new article",
+  }),
+});
+
+if (!response.ok) {
+  const problem = await response.json();
+  throw new Error(problem.message);
+}
+
+const createdArticle = await response.json();
+```
+
+The body must be serialized. Passing a JavaScript object directly will not automatically convert it to JSON.
+
+## Read the response once
+
+A response body is consumable as a stream. Choose one parser based on the expected representation:
+
+```js
+await response.json();
+await response.text();
+await response.blob();
+await response.arrayBuffer();
+```
+
+Calling `.json()` twice on the same response will generally fail because the body stream has already been consumed.
+
+## Handle network and HTTP failures
+
+Separate network failures from HTTP failures when error reporting needs both cases:
+
+```js
+async function loadArticle(id) {
+  let response;
+
+  try {
+    response = await fetch(`/api/articles/${id}`);
+  } catch (error) {
+    throw new Error("Could not reach the API", { cause: error });
+  }
+
+  if (!response.ok) {
+    throw new Error(`API returned ${response.status}`);
+  }
+
+  return response.json();
+}
+```
+
+For user-facing interfaces, also consider cancellation and stale requests:
+
+```js
+const controller = new AbortController();
+
+const response = await fetch("/api/search?q=closure", {
+  signal: controller.signal,
+});
+
+// Cancel the request if the component or search query changes.
+controller.abort();
+```
+
+## Async or promise chains
+
+`async/await` is usually easier to read:
+
+```js
+async function createArticle(article) {
+  const response = await fetch("/api/articles", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(article),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Unable to create article: ${response.status}`);
+  }
+
+  return response.json();
+}
+```
+
+The equivalent promise chain is valid but can become harder to follow as application logic grows:
+
+```js
+fetch("/api/articles")
+  .then((response) => {
+    if (!response.ok) throw new Error(String(response.status));
+    return response.json();
+  })
+  .then((articles) => console.log(articles))
+  .catch((error) => console.error(error));
+```
+
+## Practical checklist
+
+- Configure `method`, `headers`, and `body` when sending a request.
+- Serialize JSON explicitly.
+- Check `response.ok` in addition to promise resolution.
+- Parse only once and match the method to the response representation.
+- Abort stale or no-longer-needed requests.
+- Provide meaningful HTTP and network error states in the interface.
+
+`fetch()` is not an abstraction for every HTTP concern, but it is the browser's baseline API for request and response behavior.
+
+_Originally published by Kelvin Omereshone on CodeBurst. Read the original: [Want to fetch? Use fetch()](https://codeburst.io/want-to-fetch-use-fetch-2a44184b753b)._
