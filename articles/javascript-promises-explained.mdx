@@ -1,0 +1,56 @@
+---
+title: "JavaScript Promises: Representing Work That Finishes Later"
+description: "Learn how promises represent asynchronous results, how to compose requests, and how to handle failures and stale work."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-5a03062b-f35a640a-56ea-4fed-ad5c-1ad598e6d227.webp"
+  alt: "javascript promises"
+tags:
+  - javascript
+  - asynchronous
+relatedWords:
+  - promise
+  - asynchronous
+---
+
+A profile page may need to contact a server before it can show someone's name and recent activity. That response takes time. The page should not freeze while it waits, and it needs a clear way to continue when the result eventually succeeds or fails.
+
+A JavaScript **Promise** represents the eventual outcome of an operation. It begins pending, then settles as either fulfilled with a value or rejected with a reason. The promise gives code a way to register what should happen next.
+
+## Following a result
+
+```js
+fetch("/api/profile")
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then((profile) => console.log(profile.name))
+  .catch((error) => console.error(error));
+```
+
+Each `.then()` receives the previous step's result. Returning a value passes it along; returning another promise makes the next step wait for that promise too. An error thrown in a handler rejects the chain and can be handled by `.catch()`.
+
+One detail catches many developers: `fetch()` typically fulfills when the server responds with an HTTP error such as `404`. The request itself completed, so the promise fulfilled. Check `response.ok` when an unsuccessful status should be treated as an error.
+
+## Waiting in a readable way
+
+`async` and `await` use promises underneath but make sequential steps read more like ordinary code:
+
+```js
+async function loadProfile() {
+  const response = await fetch("/api/profile");
+  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  return response.json();
+}
+```
+
+An `async` function always returns a promise. `await` pauses that function until the promise settles; it does not block the entire JavaScript runtime.
+
+If a page needs a profile and activity feed that are independent, starting both with `Promise.all()` avoids waiting for one before beginning the other. But `Promise.all()` rejects if any input rejects. If the activity feed is optional, handle that failure separately so it does not hide a profile the user can still use.
+
+Promises do not automatically cancel work. A user may leave the page while a request continues. For fetch, `AbortController` can signal that the result is no longer needed. Good asynchronous code decides what to show while waiting, how to communicate failure, and what to do when a result arrives too late to be useful.
