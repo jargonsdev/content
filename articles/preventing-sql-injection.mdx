@@ -1,0 +1,43 @@
+---
+title: "SQL Injection: Keep Data Separate from Database Commands"
+description: "Learn how unsafe query construction lets input change SQL meaning, and how parameter binding and allowlists prevent it."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-9770dede-3f9b2210-95f0-4656-8501-416e16d25fd1.webp"
+  alt: "sql injection"
+tags:
+  - security
+  - databases
+relatedWords:
+  - sql-injection
+  - sql
+---
+
+A login form needs to look up an account using the email address a visitor submitted. The application intends to run a fixed query and treat the email as a value. If it builds the SQL command by concatenating text, however, punctuation in that input can change what the database parses and executes. This is **SQL injection**.
+
+Unsafe query construction looks like this:
+
+```js
+const query = `SELECT * FROM users WHERE email = '${email}'`;
+```
+
+The query structure and user input have been mixed into one string. A safer approach is to send the command and its values separately using parameters:
+
+```js
+const result = await db.query(
+  "SELECT * FROM users WHERE email = ?",
+  [email]
+);
+```
+
+Placeholder syntax varies by database driver, but the principle is stable: the database treats the submitted email as data, not as SQL syntax. ORMs and query builders can help, though unsafe raw-query helpers or string-built filters can reintroduce the same vulnerability.
+
+## Values and identifiers are different
+
+Search phrases and email addresses are values and should be parameterized. A table name, column name, or sort direction is part of the query structure, so ordinary value placeholders usually cannot represent it. If a user can choose a sort order, map a small set of accepted choices to known SQL expressions, such as mapping `newest` to `created_at DESC`. Do not insert arbitrary client text into the query.
+
+Input validation is still important for application rules, but it is not a substitute for parameter binding. Custom escaping is easy to get wrong across SQL dialects and encodings. Also give the application database account only the permissions it needs, so a query flaw has less potential impact.
+
+Review every path that turns external input into a query, including search, filtering, sorting, and administrative tools. The essential defense is to keep SQL structure fixed and pass user-controlled values separately.
