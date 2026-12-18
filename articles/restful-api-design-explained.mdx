@@ -1,0 +1,32 @@
+---
+title: "RESTful API Design: Resources, Requests, and Predictable Behavior"
+description: "Follow an article through a REST-style API and learn how resources, HTTP methods, status codes, and retries fit together."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-c165413a-578b425b-8af1-4a96-a88a-001359826fce.webp"
+  alt: "restful api"
+tags:
+  - web-development
+  - api-design
+relatedWords:
+  - restful
+  - api
+---
+
+A web editor needs to create an article, retrieve it later, update its title, and eventually delete it. A **RESTful API** organizes these operations around resources and uses standard HTTP methods to describe what the client wants to do.
+
+An article is a resource. Its URL identifies it, while the method indicates the operation: `POST /articles` can create an article, `GET /articles/42` can retrieve one, `PATCH /articles/42` can update selected fields, and `DELETE /articles/42` can remove it. The consistent shape helps a client predict behavior instead of learning a different custom endpoint for each action.
+
+## Follow one resource through its lifecycle
+
+The client sends `POST /articles` with a title and body. The server validates the fields, creates the article, and returns `201 Created`, ideally with a `Location` header pointing to `/articles/42`. The editor can then fetch that URL. If the author changes only the title, a `PATCH` request can express that partial update.
+
+Status codes are part of the API contract. `200 OK` can indicate a successful read, `201 Created` a successful creation, and `404 Not Found` a missing resource. Invalid input may use `400 Bad Request` or `422 Unprocessable Content`, depending on the API's conventions. Clients should not need to inspect a success-shaped response body to discover that the operation failed.
+
+## Predictable behavior matters
+
+HTTP method semantics also affect retries. A `GET` should not change server state. Repeating a `PUT` with the same representation should leave the resource in the same state. A `POST` may create a new resource each time, so automatically retrying after an uncertain network failure can create duplicates unless the API supports idempotency keys.
+
+Real APIs need documented pagination, validation errors, writable fields, and authorization. A resource URL is not permission to read or change the resource. REST is an architectural style, not a guarantee of good design: consistency and clear contracts are what make an API easier for clients to use.
