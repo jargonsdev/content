@@ -1,0 +1,53 @@
+---
+title: 'Understanding Closures: How JavaScript Functions Remember Their Surroundings'
+description: >-
+  Understand how closures retain access to their defining scope, with practical
+  examples from callbacks, private state, and UI code.
+publishedAt: '2026-12-09'
+author:
+  github: babblebey
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/image-f5b0489c-f8e5d9cd-f2e7-48dd-bdb5-6fbdae5a308e.webp'
+  alt: 'Local preview cover for an article about JavaScript closures'
+tags:
+  - javascript
+  - programming
+  - closures
+relatedWords:
+  - closure
+---
+
+Imagine a shopping page with a quantity control beside every product. Each control needs to remember its own current quantity, and its click handler may run long after the page first created it. How can the handler still know which product it belongs to?
+
+In JavaScript, a function retains access to the scope in which it was defined. The function together with that remembered environment is called a **closure**. The function does not need to be called in the same place where it was created.
+
+## A counter that remembers
+
+```js
+function makeCounter() {
+  let count = 0;
+
+  return function increment() {
+    count += 1;
+    return count;
+  };
+}
+
+const next = makeCounter();
+next(); // 1
+next(); // 2
+```
+
+`makeCounter` finishes, but `increment` still reads and updates `count`. The binding remains available because the returned function closes over it. Call `makeCounter()` again and you get a separate environment, so each counter has its own value.
+
+This is the same idea as a product-specific event handler. A function can be created with a product ID in its surrounding scope, then use that ID when a click occurs. It avoids putting every bit of state in a global variable. Closures retain access to bindings, not a frozen copy of every value: if a captured variable changes, a later function call can see the new value.
+
+## Where closures help
+
+Closures are useful for callbacks, event handlers, and functions customized with configuration. A function factory can create a formatter for a particular currency, for example, and return a small function that uses that currency every time it runs. Closures can also keep state private by allowing outside code to call a function without directly changing the variables it uses internally.
+
+## A lifecycle to watch
+
+The same retention can cause bugs. If a long-lived event listener closes over a large object, that object may remain in memory even after the related interface disappears. When a component is removed, unregister its listeners and subscriptions. When debugging surprising behavior, ask where the function was defined and which bindings it still uses. When debugging memory, ask whether the function is still registered somewhere.
+
+A closure is not a special syntax or a separate kind of function. It is the ordinary behavior that lets a function keep working with the environment where it was created.
