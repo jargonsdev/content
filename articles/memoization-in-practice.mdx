@@ -1,0 +1,46 @@
+---
+title: "Memoization: Reuse Results Instead of Repeating Work"
+description: "Learn when caching function results can speed up repeated calculations, and how keys, stale data, and memory affect correctness."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-71ffc05e-19143373-b44a-43dc-917f-7b8542ab1e3a.webp"
+  alt: "memoization"
+tags:
+  - programming
+  - performance
+relatedWords:
+  - memoization
+---
+
+A product page recalculates its filtered and sorted list whenever the interface changes. Sometimes the inventory and selected filters have not changed at all; the page is repeating the same work. **Memoization** stores a function's result so that a later call with the same inputs can reuse it.
+
+Memoization is most useful when a calculation is expensive, repeated, and deterministic: the same inputs always produce the same output. A simple example is Fibonacci numbers:
+
+```js
+function makeFibonacci() {
+  const cache = new Map([[0, 0], [1, 1]]);
+
+  return function fibonacci(number) {
+    if (!cache.has(number)) {
+      cache.set(number, fibonacci(number - 1) + fibonacci(number - 2));
+    }
+    return cache.get(number);
+  };
+}
+```
+
+A naive recursive Fibonacci function recalculates the same smaller values many times. Here, each value is computed once and stored. The cache changes the work from a large tree of repeated calculations into a sequence of values. The tradeoff is that cached entries occupy memory for as long as the cache retains them.
+
+## Cache keys are part of correctness
+
+Suppose a shipping estimate depends on a cart and destination country. If the cache key includes only the cart ID, the estimate for one country could be incorrectly reused for another. If rates change over time, the key may need a rate version, or the cache may need to expire. A cache key must represent every input that affects the result.
+
+Object keys need care too. In JavaScript, two objects with the same fields are still different `Map` keys unless they are the same object reference. Choose a stable key strategy rather than assuming equivalent-looking objects will match.
+
+## When not to memoize
+
+Caching adds bookkeeping, memory use, and invalidation questions. It is not automatically a performance win, especially for cheap calculations called only once. Measure the slow path first. For long-running processes, decide whether the cache needs a size limit or expiration. In a UI, ensure the cached result is discarded when its underlying data changes.
+
+Memoization is a deliberate exchange: keep valid results around to save repeated computation. It helps when there is measured repetition and a clear rule for when an entry remains valid.
