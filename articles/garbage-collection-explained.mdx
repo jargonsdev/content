@@ -1,0 +1,33 @@
+---
+title: "Garbage Collection: How Runtimes Reclaim Unused Memory"
+description: "Understand reachability, how memory leaks happen in managed languages, and how to investigate objects that stay alive too long."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-f424ad2e-23587db5-d344-4037-a019-db5668df5393.webp"
+  alt: "garbage collection"
+tags:
+  - programming
+  - performance
+relatedWords:
+  - garbage-collection
+---
+
+JavaScript developers rarely free each object by hand. The runtime's **garbage collector** identifies memory that the program can no longer use and reclaims it. That automation is helpful, but it does not mean applications cannot run out of memory.
+
+A useful way to understand collection is **reachability**. If an object can still be reached from a live reference, it may still be useful, so the runtime keeps it. References can come from global variables, active functions, event listeners, timers, caches, or other objects.
+
+## A panel that never quite closes
+
+Imagine a dashboard panel that subscribes to live updates when it opens. The user closes the panel, and its visual elements disappear. But the subscription still holds a reference to the panel's listener. That listener may retain the panel's state and everything reachable from it. The panel is invisible, but it is still reachable and cannot be collected.
+
+The fix is lifecycle management: unsubscribe when the panel closes, clear timers, and remove listeners that are no longer needed. Detaching a UI element is not enough if another object still points to it. Unbounded caches have the same issue: every cached value remains reachable until the cache releases it.
+
+## When collection affects performance
+
+Garbage collection takes CPU time. Runtimes use different strategies to reduce pauses and handle short-lived objects efficiently, but creating huge quantities of temporary objects can still affect responsiveness. Sensible object lifetimes and bounded data structures help reduce avoidable work.
+
+When memory grows unexpectedly, do not start by trying to force collection. A collector cannot reclaim something the program still references. Instead, compare heap snapshots over time and inspect the retaining paths: which object keeps the supposedly unused data alive? Repeatedly opening and closing a panel while comparing snapshots is one practical way to find a listener leak.
+
+The developer's job is not to decide exactly when every object is freed. It is to make ownership and lifetimes clear, and to release references when data is no longer needed.
