@@ -1,0 +1,32 @@
+---
+title: "Hash Functions: Fixed-Size Fingerprints for Data"
+description: "Learn how hashes help verify files and build security systems, and why checksums, encryption, and password hashing are different."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-7316bf4b-38e4f637-0b5d-400c-a433-61e292f2a7aa.webp"
+  alt: "hash functions"
+tags:
+  - security
+  - programming
+relatedWords:
+  - hash
+  - encryption
+---
+
+A publisher releases a large installer and provides a SHA-256 digest on its official release page. After downloading the file from a mirror, you calculate its digest and compare the result. If the values differ, the downloaded bytes are not identical to the expected file. That simple comparison is one practical use of a **hash function**.
+
+A hash function takes input of any size and produces a fixed-size output called a hash or digest. For a cryptographic hash, a small change to the input should produce a substantially different digest. It should also be computationally difficult to recover the input from the digest or to find two different inputs with the same digest.
+
+## A digest is only as trustworthy as its source
+
+A matching digest is strong evidence that the file is unchanged relative to the value you were given. But if an attacker can replace both the installer and the digest on the same compromised mirror, the comparison does not establish that the file came from the real publisher. The expected value needs to come through a trusted channel, such as a signed release or independently verified publication.
+
+Different hashing uses have different requirements. A fast hash can be suitable for an in-memory lookup table. Cryptographic hashes are designed to resist deliberate collision-finding. A hash is not encryption: it has no key that lets you decrypt the original data.
+
+## Passwords need a specialized hash
+
+Password storage has a different threat model. If an attacker steals a database, they can test password guesses offline. A fast general-purpose hash such as SHA-256 makes those guesses cheap. Passwords should instead be stored using a dedicated password-hashing algorithm such as Argon2id, bcrypt, or scrypt, with a unique salt and an appropriately tuned cost.
+
+The application stores the salt and derived value, then repeats the calculation to verify a login attempt. It does not need to decrypt a password. Choosing a hash means choosing for a specific job: integrity checks, lookup tables, password verification, and message authentication are related but not interchangeable.
