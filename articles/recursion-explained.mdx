@@ -1,0 +1,41 @@
+---
+title: "Recursion: Solving a Problem by Solving Smaller Ones"
+description: "See how recursive functions work through base cases and smaller steps, using factorials and nested folder structures."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-b3c5d3ef-b1d7446f-2dea-4e08-8924-52d9418f8f45.webp"
+  alt: "recursion"
+tags:
+  - programming
+  - algorithms
+relatedWords:
+  - recursion
+---
+
+A folder on your computer can contain files and other folders, which can contain still more folders. If you wanted to count every file, you would need to inspect each folder and then inspect its subfolders using the same rule. This is a natural setting for **recursion**: solving a problem by applying the same process to smaller versions of it.
+
+Every recursive function needs two things: a **base case** that stops the process, and a recursive step that moves toward that base case. Without either, the function can keep calling itself until the runtime runs out of call-stack space.
+
+## A small example: factorial
+
+The factorial of a non-negative integer is that number multiplied by the factorial of the number before it. Zero is the stopping case:
+
+```js
+function factorial(number) {
+  if (number < 0) throw new RangeError("Expected a non-negative integer");
+  if (number === 0) return 1;
+  return number * factorial(number - 1);
+}
+```
+
+For `factorial(4)`, the calls become `4 * factorial(3)`, then `3 * factorial(2)`, and so on until `factorial(0)` returns `1`. Each waiting call then finishes in reverse order. The call stack acts like a pile of unfinished work: go deeper, reach a stopping point, then work back out.
+
+## Recursion and nested data
+
+A folder traversal follows a similar pattern. Visit each item in a folder; when an item is itself a folder, visit its contents. A syntax tree or nested document can be processed the same way. The structure of the data and the structure of the algorithm line up, which can make recursive code easier to understand than a manually managed loop.
+
+That clarity has a cost: each call consumes stack space. If input can be deeply nested, a recursive traversal may overflow even though the algorithm is otherwise correct. An explicit stack or queue can hold pending folders as ordinary data, giving the program more control over depth and allowing work to pause or resume.
+
+Recursion is not inherently better or worse than iteration. Use it when the problem's structure is recursive and depth is controlled. Use an iterative approach when input may be extremely deep or when you need explicit control over pending work. In either version, verify that every step makes progress toward completion.
