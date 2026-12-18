@@ -1,0 +1,32 @@
+---
+title: "Accessibility: Make the Web Work for More People"
+description: "Explore web accessibility through a checkout journey, from semantic controls and keyboard access to practical testing."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-3476b079-7bb2c0ed-596d-4e95-bb1c-e0fa2b588978.webp"
+  alt: "web accessibility"
+tags:
+  - accessibility
+  - web-development
+relatedWords:
+  - accessibility
+  - screen-reader
+---
+
+Imagine checking out from an online store using only a keyboard. Can you reach every field and button? Can you see which control currently has focus? If a required field is missing, does the page explain what went wrong and how to fix it? These are accessibility questions: they ask whether people with different abilities and ways of interacting can use the experience.
+
+Web accessibility includes people who navigate by keyboard, use screen readers, magnify content, rely on captions, or need clear language and predictable interactions. It can also help someone in a temporary situation, such as using a phone in bright sunlight or browsing without audio.
+
+## Start with the meaning of the markup
+
+A real `<button>` already supports keyboard activation and communicates its role to assistive technology. A clickable `<div>` does not provide those behaviors automatically. A `<label>` associated with an email field gives the control a reliable name; placeholder text alone may disappear as soon as the user begins typing. Headings in a meaningful hierarchy help people scan and navigate a page.
+
+In a checkout form, errors should not be communicated only by turning a border red. Identify the field, explain the problem in text, and help users move to the error. After submission, make the result clear. These choices help people using assistive technology and also make the experience more understandable for everyone.
+
+## Test the whole journey
+
+Try the main task without a mouse. The focus indicator should remain visible, the tab order should make sense, and dialogs should manage focus so users can enter and leave them predictably. Then test with a screen reader to hear whether controls have useful names and changes are announced clearly.
+
+Automated accessibility tools can catch common issues such as missing labels or low contrast, but they cannot tell whether instructions make sense or whether focus moves somewhere confusing. Combine automated checks with keyboard testing and feedback from people who use assistive technology. Accessibility works best when it is part of design and development from the beginning, not a final patch.
