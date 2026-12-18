@@ -1,0 +1,117 @@
+---
+title: 'Understanding Machines: An Open Standard for JavaScript Functions'
+description: >-
+  Explore a standardized JavaScript function format based on declared inputs,
+  predictable exits, and machine-readable metadata.
+canonicalUrl: 'https://www.smashingmagazine.com/2020/05/understanding-machines-open-standard-javascript-functions/'
+publishedAt: '2020-05-21'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/oyqih0tqq-186f59f1-8a50-4307-8195-adf4f6871df8.webp'
+  alt: 'Standardized JavaScript machine function illustration'
+tags:
+  - javascript
+  - functions
+  - api-design
+relatedWords:
+  - function
+  - api
+  - asynchronous
+---
+
+A JavaScript function is flexible, but flexibility can make a package difficult to discover and consume. A machine is a convention for giving a function a predictable metadata-driven interface.
+
+The idea is simple: declare what goes in, declare every possible outcome, and implement the operation behind a single function.
+
+## What a machine describes
+
+A machine commonly provides:
+
+- a friendly name and description;
+- optional documentation links;
+- a declared set of inputs;
+- a declared set of success and error exits;
+- implementation behavior;
+- whether execution is synchronous or asynchronous.
+
+A machine for adding two numbers might be represented conceptually as:
+
+```js
+module.exports = {
+  friendlyName: "Add numbers",
+  description: "Add two numbers",
+
+  inputs: {
+    first: {
+      friendlyName: "First number",
+      description: "The first number to add",
+      required: true,
+      example: 2,
+    },
+    second: {
+      friendlyName: "Second number",
+      description: "The second number to add",
+      required: true,
+      example: 3,
+    },
+  },
+
+  exits: {
+    success: {
+      outputFriendlyName: "Sum",
+      outputDescription: "The sum of the two numbers",
+    },
+  },
+
+  fn: function (inputs, exits) {
+    return exits.success(inputs.first + inputs.second);
+  },
+};
+```
+
+## Inputs are contracts
+
+Each input declares more than a type. It can include a label, description, whether it is required, an example value, and instructions for locating a valid value. This metadata makes tools and documentation able to explain the function before someone reads its implementation.
+
+For API integrations, `whereToGet`-style metadata can guide users to retrieve credentials or configuration values. That is especially valuable when a package is consumed through an interactive CLI or visual builder.
+
+## Exits are outcomes
+
+Most JavaScript APIs indicate success by returning a value and failure by throwing or rejecting. A machine makes outcomes explicit by giving each one a name:
+
+```js
+exits.success
+exits.notFound
+exits.error
+```
+
+Instead of every caller guessing how failures are encoded, the package defines and documents possible exits. Callers can register behavior for each outcome.
+
+```js
+getFileContributors(options).exec({
+  success(contributors) {
+    console.log(contributors);
+  },
+  notFound() {
+    console.log("Repository or path not found");
+  },
+  error(error) {
+    console.error(error);
+  },
+});
+```
+
+## Why standardized interfaces help
+
+A consistent interface improves package discoverability and automation. A CLI can list operations and ask for declared inputs. Documentation generators can read descriptions and examples. Type tooling can inspect inputs and outputs. Callers can also understand failure behavior without reverse-engineering implementation code.
+
+The tradeoff is ceremony. A machine format is more work for simple internal functions and may make a codebase harder to adopt if the convention is not well supported by tooling. Its strength appears in reusable packages or platforms that consume many small operations uniformly.
+
+## The durable lesson
+
+Machines are one example of an important API design principle: a function should expose its contract clearly. Modern equivalents include typed schemas, generated documentation, declarative commands, AI tool definitions, and adapter interfaces.
+
+No matter the syntax, the goal is similar: inputs should be discoverable, outcomes should be predictable, and implementation details should not be necessary to use the operation safely.
+
+_Originally published by Kelvin Omereshone at Smashing Magazine. Read the original: [Understanding Machines: An Open Standard For JavaScript Functions](https://www.smashingmagazine.com/2020/05/understanding-machines-open-standard-javascript-functions/)._
