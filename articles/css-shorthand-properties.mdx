@@ -1,0 +1,119 @@
+---
+title: 'Stay Out of Trouble With CSS Shorthand Properties'
+description: >-
+  Understand how CSS shorthand properties set multiple declarations, including
+  their reset behavior and declaration order.
+canonicalUrl: 'https://codeburst.io/stay-out-of-trouble-with-shorthand-properties-3e935e25b4d'
+publishedAt: '2019-04-17'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/0-yoguuo7hzbyhantw-838fcf0a-d524-4893-9a9b-8c20f187ece4.webp'
+  alt: 'CSS shorthand property illustration'
+tags:
+  - css
+  - web-development
+  - styling
+relatedWords:
+  - css
+  - css-property
+  - shorthand-property
+---
+
+CSS shorthand properties let a declaration set several related properties at once. They make code shorter, but they also include reset behavior that can override styles written earlier.
+
+## Margin shorthand
+
+The following declarations are equivalent:
+
+```css
+.box {
+  margin-top: 10px;
+  margin-right: 20px;
+  margin-bottom: 30px;
+  margin-left: 40px;
+}
+```
+
+```css
+.box {
+  margin: 10px 20px 30px 40px;
+}
+```
+
+The value order follows **top, right, bottom, left**. CSS uses fewer values to fill the remaining sides:
+
+- `margin: 10px` sets all four sides.
+- `margin: 10px 20px` sets vertical and horizontal values.
+- `margin: 10px 20px 30px` sets top, horizontal, and bottom.
+- `margin: 10px 20px 30px 40px` sets every side independently.
+
+## Shorthands reset omitted properties
+
+The less obvious behavior is reset semantics. A shorthand sets every longhand property it owns, even when the source declaration omits a value.
+
+For example:
+
+```css
+.card {
+  margin-top: 2rem;
+  margin: 1rem;
+}
+```
+
+The shorthand sets `margin-top` back to `1rem`. The earlier `margin-top` declaration does not remain.
+
+This also applies to properties such as `border`, `background`, `flex`, `font`, and `inset`. A shorthand may reset values that appeared before it or be inherited from an earlier stylesheet rule.
+
+## Avoid surprises with partial overrides
+
+If you need to change only one side, use the longhand:
+
+```css
+.card {
+  margin: 1rem;
+  margin-top: 2rem;
+}
+```
+
+Likewise, set only the `border-color` or `border-left` if the rest of a border definition should remain unchanged.
+
+Before adding a shorthand, ask: “Which longhands does this reset?” For example:
+
+```css
+background: white;
+```
+
+can affect `background-color`, `background-image`, `background-position`, `background-size`, `background-repeat`, `background-origin`, `background-clip`, and `background-attachment`, depending on CSS defaults and the full declaration grammar.
+
+## Choose the smallest clear declaration
+
+Shorthand is useful when the values form one coherent design token:
+
+```css
+.button {
+  padding: 0.75rem 1rem;
+  margin-block: 1rem;
+}
+```
+
+But when only one dimension is intentionally changing, a longhand is easier to reason about:
+
+```css
+.button {
+  padding: 0.75rem 1rem;
+  padding-inline-start: 1.25rem;
+}
+```
+
+Logical properties such as `margin-block` and `padding-inline` also make layouts adapt to writing modes and directionality better than physical top/right/bottom/left declarations.
+
+## Debugging shorthand conflicts
+
+When a CSS value unexpectedly changes, use the browser developer tools to inspect computed values and declaration origins. Look for a shorthand earlier in the cascade or a shorthand in a later rule that resets the longhand you expected to control.
+
+The browser panel for computed styles shows the final values. The cascade panel shows which declarations won. These views make it possible to distinguish specificity, source order, and reset behavior.
+
+Shorthand is concise, but it is not merely decorative syntax. It is a declaration that may control a family of properties. Use it when the whole family belongs together, and use longhands when only a focused override is intended.
+
+_Originally published by Kelvin Omereshone on CodeBurst. Read the original: [Stay out of TRouBLe with shorthand properties](https://codeburst.io/stay-out-of-trouble-with-shorthand-properties-3e935e25b4d)._
