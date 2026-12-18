@@ -1,0 +1,32 @@
+---
+title: "Asynchronous Programming: Waiting Without Blocking the Whole Program"
+description: "Explore asynchronous work through a real autocomplete example, and learn why asynchronous does not necessarily mean parallel."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-e62656f7-88701259-93cf-407c-91d3-bff2088e70da.webp"
+  alt: "asynchronous programming"
+tags:
+  - javascript
+  - asynchronous
+relatedWords:
+  - asynchronous
+  - promise
+---
+
+When a web page requests data from a server, the response may take hundreds of milliseconds or longer. If the program had to stop all other work during that wait, the page could not respond to clicks or redraw. **Asynchronous programming** lets a program start work and handle its result later, while other tasks continue in the meantime.
+
+This is especially useful for input and output: network requests, disk access, and timers. A promise or callback represents the work that has started but has not yet produced its final result. When the operation completes, the program runs the corresponding handler.
+
+## Asynchronous is not the same as parallel
+
+An asynchronous operation may simply be waiting while the same thread handles other tasks. Parallelism means multiple computations are actually running at the same time, often on separate cores or workers. A network request can be asynchronous without using another JavaScript thread. Likewise, putting a CPU-heavy loop in a callback does not automatically move it off the main thread; a Web Worker is a better tool for work that would otherwise block rendering.
+
+## The autocomplete race
+
+Type “ca” into a search box, then quickly add “t.” The page may send a request for both values. If the request for “cat” finishes first and the slower “ca” response arrives afterward, the old suggestions can overwrite the new ones. The requests were asynchronous, so completion order did not match start order.
+
+The page can abort the previous request with `AbortController`, attach a sequence number and ignore responses that are no longer current, or debounce input so fewer requests start. These techniques address different concerns: cancellation may save work, sequence checks protect the displayed state, and debouncing limits request frequency.
+
+It helps to model the interface's states explicitly: idle, loading, success, and error. Decide whether old results remain visible during a new request and how errors are presented. Asynchronous programming is not just syntax for waiting; it is the design of what the application does while work is pending and when results arrive out of order.
