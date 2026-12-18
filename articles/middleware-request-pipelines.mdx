@@ -1,0 +1,31 @@
+---
+title: "Middleware: Small Steps in a Request Pipeline"
+description: "Follow a web request through middleware to understand ordering, shared concerns, and where authentication and authorization fit."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-50486224-602327c0-2dd6-4a98-9b2f-0df9b6fee8bd.webp"
+  alt: "middleware"
+tags:
+  - web-development
+  - backend
+relatedWords:
+  - middleware
+---
+
+When a bookshop API receives a request to update an order, several things need to happen before the database changes. The server may log the request, parse its JSON body, identify the account, check that the account can modify this order, validate the requested status, and then run the route handler. **Middleware** is code that handles steps in a request pipeline like these.
+
+Each step can inspect or modify the request or response, pass control onward, or finish the request early. Logging is useful across many routes. Authentication can reject a request without valid credentials. Authorization can reject a signed-in user who does not have permission for this particular order.
+
+## Order changes behavior
+
+Middleware order is not cosmetic. The body parser must run before validation reads the parsed body. Authentication must run before code that relies on the user's identity. Authorization needs the identity and the resource being accessed. Error handling must be placed according to the framework's conventions so failures from later stages reach it.
+
+Framework APIs vary. In one common style, middleware receives a request, response, and `next` function. Calling `next()` passes control along; failing to call it or send a response can leave the request hanging. Other frameworks use functions that return a response or wrap the next handler. The important part is understanding how control moves in the framework being used.
+
+## Middleware is not magic security
+
+A function named `requireAuth` only protects routes that actually run through it. A route may accidentally be mounted outside the protected group. Also, authentication answers “who is making the request?” while authorization answers “may this person perform this action?” The order-update endpoint needs both.
+
+Keep middleware focused on behavior shared across routes, rather than hiding all route logic in a long chain. Test the successful path and the rejection paths, including a signed-in user trying to change another user's order. When debugging, trace each middleware step and determine whether it continues, responds, or fails.
