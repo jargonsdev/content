@@ -1,0 +1,104 @@
+---
+title: 'The State of Mobile and Why Mobile Web Testing Matters'
+description: >-
+  A practical guide to fragmented mobile experiences, representative test
+  devices, accessibility, performance, and browser testing.
+canonicalUrl: 'https://www.smashingmagazine.com/2021/03/mobile-app-web-testing/'
+publishedAt: '2021-03-02'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/mobile-test-example-fd61dc30-e7dc-4674-92b2-f80b88a7697c.webp'
+  alt: 'Mobile web testing devices illustration'
+tags:
+  - mobile
+  - testing
+  - web-performance
+relatedWords:
+  - responsive-design
+  - accessibility
+  - browser
+  - testing
+---
+
+Mobile is a spectrum of devices, browsers, network conditions, input modes, and user circumstances. Testing only on a recent phone connected to fast Wi-Fi can hide defects that affect a large portion of a real audience.
+
+## Mobile fragmentation
+
+A representative testing environment should account for:
+
+- different screen sizes and pixel densities;
+- older operating systems and browsers;
+- low memory and CPU constraints;
+- slow or unstable networks;
+- low battery;
+- touch, keyboard, and assistive input;
+- light, dark, and reduced-motion preferences;
+- browser modes that proxy or optimize network traffic;
+- accessibility needs.
+
+Fragmentation is not solved only by resizing a desktop browser. Browser engines behave differently, and operating systems impose distinct browser capabilities and user-interface constraints.
+
+## Test for real user conditions
+
+Use browser developer tools to throttle network and CPU, but treat those settings as approximations rather than complete simulations. A slow device can also behave differently because JavaScript work, image decoding, and rendering compete for limited memory.
+
+At minimum, test:
+
+1. the narrowest supported layout;
+2. a mid-width tablet or foldable layout;
+3. landscape orientation;
+4. touch and keyboard navigation;
+5. offline or interrupted network behavior;
+6. slow 3G or constrained bandwidth;
+7. reduced motion and dark mode;
+8. zoom and text enlargement;
+9. accessibility with a screen reader;
+10. an older supported browser or device profile.
+
+## Mobile testing is user experience testing
+
+Responsive CSS is only one part. Test whether controls remain usable at a large zoom level, whether the page exposes updates to assistive technology, whether focus is visible, and whether loading states preserve context.
+
+Watch for:
+
+- text that overlaps or escapes containers;
+- fixed elements obscuring content;
+- focus traps in dialogs or menus;
+- navigation that cannot be reached without a touch gesture;
+- low contrast or tiny touch targets;
+- animations that continue when reduced motion is requested;
+- third-party scripts that block rendering or interaction;
+- layouts that shift while images or fonts load.
+
+## Build a testing layer
+
+A physical device lab is useful for firsthand testing. Remote and emulator-based tools can add coverage when a device lab is not practical.
+
+Tools such as browser emulators, responsive inspection views, cloud device grids, visual testing tools, and Lighthouse-based CI checks can support the process. They differ in whether they test real hardware, browser implementations, network conditions, or only the viewport layout.
+
+Automate stable, repeated checks where possible:
+
+```yaml
+- run: npm run test:responsive
+- run: npm run test:accessibility
+- run: npm run build
+```
+
+No combination of automated tools replaces representative user testing. The tools should find repeated defects earlier and help teams understand when to do a manual pass.
+
+## Make it a quality gate
+
+Mobile quality should be part of definition of done:
+
+- add a representative device matrix;
+- define supported browsers and operating systems;
+- test before visual implementation is approved;
+- automate performance and accessibility budgets;
+- compare mobile metrics against business outcomes;
+- include low-connectivity and failure states;
+- rerun tests after framework or browser upgrades.
+
+A mobile-first or mobile-aware process catches the most expensive issues while the interface is still cheap to change. Mobile testing is not a final visual check. It is an ongoing way to verify that the product remains usable across the conditions its customers actually face.
+
+_Originally published by Kelvin Omereshone at Smashing Magazine. Read the original: [The State Of Mobile And Why Mobile Web Testing Matters](https://www.smashingmagazine.com/2021/03/mobile-app-web-testing/)._
