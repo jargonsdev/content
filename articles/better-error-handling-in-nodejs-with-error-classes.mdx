@@ -1,0 +1,119 @@
+---
+title: 'Better Error Handling In NodeJS With Error Classes'
+description: >-
+  Use application-specific error classes to distinguish validation, database,
+  and unexpected failures in Node.js applications.
+canonicalUrl: 'https://www.smashingmagazine.com/2020/08/error-handling-nodejs-error-classes/'
+publishedAt: '2020-08-10'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/image-ce1b9639-af1d0ee6-d732-4539-9433-1365cb1349be.webp'
+  alt: 'Node.js error class hierarchy illustration'
+tags:
+  - nodejs
+  - javascript
+  - error-handling
+relatedWords:
+  - error
+  - exception
+  - class
+---
+
+Error handling is one of those areas that becomes obvious only after something breaks in production. A robust Node.js application needs to distinguish expected failures, such as invalid input or missing resources, from programmer bugs and infrastructure failures.
+
+This distinction matters because a client should receive a useful response while the server keeps enough technical context to diagnose the problem.
+
+## Operational errors and programmer errors
+
+An **operational error** is a runtime failure that a running system must handle. Examples include a database connection timing out, a missing file, invalid user input, or a request that is too large. These are often represented by the conditions the application expected but could not complete.
+
+A **programmer error** is a defect in the implementation: calling a method with the wrong type, dereferencing an undefined value, or returning a promise in a place where a callback is required. These bugs should be fixed rather than treated as normal request failures.
+
+Do not throw strings or arbitrary values. Throwing an `Error` instance preserves a stack trace and gives callers a predictable set of properties.
+
+```js
+throw new Error("Unable to load template");
+```
+
+## Define application-specific errors
+
+A shared base class lets the application identify errors that it created explicitly:
+
+```js
+class ApplicationError extends Error {
+  constructor(message, options = {}) {
+    super(message, options);
+    this.name = this.constructor.name;
+  }
+}
+
+class UserFacingError extends ApplicationError {}
+class DatabaseError extends ApplicationError {}
+
+class BadRequestError extends UserFacingError {
+  constructor(message) {
+    super(message);
+    this.statusCode = 400;
+  }
+}
+
+class NotFoundError extends UserFacingError {
+  constructor(message) {
+    super(message);
+    this.statusCode = 404;
+  }
+}
+```
+
+This hierarchy makes it possible to handle a category of errors consistently. An HTTP middleware can inspect `UserFacingError` instances and return their status code, while an unexpected `DatabaseError` or other unrecognized error produces a generic `500` response.
+
+## Handle errors once per boundary
+
+Prefer handling exceptions at the boundary that understands the response. Express or Fastify middleware, for example, can convert application errors into HTTP responses and log unexpected failures:
+
+```js
+app.use((error, request, response, next) => {
+  if (error instanceof UserFacingError) {
+    return response.status(error.statusCode).json({
+      message: error.message,
+    });
+  }
+
+  console.error(error);
+  return response.status(500).json({
+    message: "Internal server error",
+  });
+});
+```
+
+Do not catch and discard an error merely to display a generic message. Preserve the original error, attach useful context, and log it in the appropriate layer.
+
+## Preserve async errors
+
+When promisifying callback APIs, always settle the promise for both success and failure. Never throw from inside the wrong asynchronous context or return a promise from a `try/catch` block without awaiting it.
+
+```js
+async function loadTemplate() {
+  try {
+    return await database.getTemplate();
+  } catch (error) {
+    throw new DatabaseError("Could not load template", { cause: error });
+  }
+}
+```
+
+The `cause` option helps retain the original failure without replacing it or turning it into an unreadable string. Modern environments support it in `Error` constructors.
+
+## A practical model
+
+- Use descriptive application error classes.
+- Keep validation and domain rules close to the data they protect.
+- Preserve stack traces and original causes.
+- Map application errors to protocol responses at the transport boundary.
+- Test both successful operations and failure cases.
+- Log enough context to diagnose failures, but never expose sensitive internals to clients.
+
+Good error handling is not a collection of individual `try/catch` statements. It is a consistent contract between the domain, infrastructure, transport, and observability layers.
+
+_Originally published by Kelvin Omereshone at Smashing Magazine. Read the original: [Better Error Handling In NodeJS With Error Classes](https://www.smashingmagazine.com/2020/08/error-handling-nodejs-error-classes/)._
