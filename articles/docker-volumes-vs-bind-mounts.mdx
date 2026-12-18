@@ -1,0 +1,111 @@
+---
+title: 'Docker Volumes vs. Bind Mounts'
+description: >-
+  Compare Docker volumes and bind mounts, including lifecycle, portability,
+  permissions, and common persistence patterns.
+canonicalUrl: 'https://blog.logrocket.com/docker-volumes-vs-bind-mounts/'
+publishedAt: '2021-06-03'
+author:
+  github: DominusKelvin
+cover:
+  url: 'https://assets.jargons.dev/articles/covers/docker-volumes-bind-mounts-e8ce9de1-9a5a-44b1-b923-e84c3bf6d4ec.webp'
+  alt: 'Docker volume and bind mount comparison illustration'
+tags:
+  - docker
+  - containers
+  - devops
+relatedWords:
+  - container
+  - deployment
+  - database
+---
+
+A Docker container is disposable. Recreating it from an image does not normally preserve application data stored inside the container's writable layer. For databases and files that must survive container replacement, Docker provides storage outside that lifecycle.
+
+The two common mechanisms are **bind mounts** and **volumes**.
+
+## Bind mounts
+
+A bind mount connects a specific file or directory on the Docker host to a path inside a container:
+
+```bash
+mkdir postgres-data
+
+docker run --name postgres-db \
+  --mount type=bind,source="$(pwd)/postgres-data",target=/var/lib/postgresql/data \
+  -e POSTGRES_PASSWORD=password \
+  -p 5432:5432 \
+  postgres
+```
+
+The source path can be an existing directory or a path Docker creates on demand. Bind mounts are useful for development because host changes are immediately visible in the container. They can also be used for configuration files or integration with a host process.
+
+Their behavior depends on the host filesystem. Relative paths, permissions, and path syntax vary across Linux, macOS, and Windows. A bind mount can also expose or modify sensitive host directories because processes in the container gain access to the mounted location.
+
+## Docker volumes
+
+A volume is created and managed by Docker rather than bound to an arbitrary host directory:
+
+```bash
+docker volume create postgres-data
+
+docker run --name postgres-db \
+  --mount type=volume,source=postgres-data,target=/var/lib/postgresql/data \
+  -e POSTGRES_PASSWORD=password \
+  -p 5432:5432 \
+  postgres
+```
+
+Volumes can be shared by containers and survive container deletion. Docker manages their location in the host storage directory and exposes a CLI and API for inspecting and removing them.
+
+Volumes are the safer default for data that belongs to the application, especially databases and uploaded assets. They are also easier to back up or mount at deployment time when the deployment platform exposes a Docker-compatible storage interface.
+
+## Choosing between them
+
+Use a **bind mount** when:
+
+- host files must be edited during local development;
+- a host process must read or write the same files;
+- you need to mount a precise existing file or directory;
+- the host filesystem layout is explicitly part of the workflow.
+
+Use a **volume** when:
+
+- data must survive container recreation;
+- Docker should manage storage location and lifecycle;
+- a service may run on multiple containers;
+- host-specific paths would make configuration less portable;
+- you need a predictable production persistence mechanism.
+
+## Compare the methods
+
+| Concern | Bind mount | Docker volume |
+|---|---|---|
+| Location | User-selected host path | Docker-managed storage |
+| Portability | Lower; depends on host layout | Higher; named independently |
+| Sharing | Depends on host access | Supported through Docker |
+| Local editing | Excellent | Less direct |
+| Security boundary | Depends on host path permissions | Docker controls storage access |
+| Cleanup | Managed outside Docker | Managed through Docker |
+
+## Persistent data example
+
+For a local PostgreSQL service, named volumes keep database data independent from the container:
+
+```bash
+docker stop postgres-db
+docker rm postgres-db
+
+# The data remains in postgres-data.
+docker run --name postgres-db \
+  --mount type=volume,source=postgres-data,target=/var/lib/postgresql/data \
+  -e POSTGRES_PASSWORD=password \
+  -p 5432:5432 \
+  postgres
+```
+
+The container can be replaced without recreating the database. The volume may then be backed up, reused, or removed deliberately.
+
+Binding host data is useful, but it broadens the container boundary. Named volumes usually provide the simplest and more portable persistence model for application state.
+
+_Originally published by Kelvin Omereshone on the LogRocket Blog. Read the original: [Docker volumes vs. bind mounts](https://blog.logrocket.com/docker-volumes-vs-bind-mounts/)._
