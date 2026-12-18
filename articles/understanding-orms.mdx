@@ -1,0 +1,32 @@
+---
+title: "ORMs: A Convenient Layer Between Objects and Tables"
+description: "See how object-relational mappers connect application models to databases, and where queries, transactions, and performance still matter."
+publishedAt: "2026-12-09"
+author:
+  github: jargonsdev
+cover:
+  url: "https://assets.jargons.dev/articles/images/image-16f6770-0c119727-2df8-4e5a-82b5-a00e66a42c55.webp"
+  alt: "orm"
+tags:
+  - databases
+  - programming
+relatedWords:
+  - orm
+  - database
+---
+
+Application code often represents a customer or order as an object, while a relational database stores that information in tables and rows. An **object-relational mapper (ORM)** helps translate between these models. It can turn database rows into application objects and generate queries for common reads and updates.
+
+For example, an online shop might use an ORM model to ask for recent orders and their customers. The ORM can manage the relationship and produce SQL, so developers do not have to hand-write every routine query. Many ORMs also provide migrations for recording database schema changes.
+
+## The query still matters
+
+Suppose a page loads 100 orders and displays each customer's name. If the ORM runs one query for the orders and then one customer query per order, it has made 101 queries. This is the **N+1 query problem**. The page may seem fast with five test orders and slow down with hundreds. Eager loading, joins, or a batch query can reduce that work, depending on the ORM and data shape.
+
+Inspect SQL logs and measure query counts rather than assuming that a short model call means one efficient database operation. The abstraction saves repetitive mapping work; it does not make database behavior disappear.
+
+## Some guarantees belong in the database
+
+Creating an order and decrementing inventory are connected changes. If one succeeds and the other fails, the data can become inconsistent. A transaction can make both changes succeed together or roll them back together. A database uniqueness constraint can also protect against two simultaneous requests creating the same supposedly unique value. These guarantees matter even when the application uses an ORM.
+
+For complex reports or database-specific features, direct SQL may be clearer and faster than forcing the query through a high-level API. ORMs are useful tools, not replacements for understanding indexes, transactions, constraints, or query plans. Knowing what SQL runs makes ORM-based applications easier to maintain.
