@@ -1,0 +1,10 @@
+---
+title: "CORS"
+---
+
+CORS (Cross-Origin Resource Sharing) is an HTTP mechanism that lets a browser determine whether a frontend on one origin may request resources from another origin. It uses response headers from the server to grant or deny that cross-origin access.
+
+CORS applies to browser security policies; it does not make a server API private. Authentication and authorization are still required for sensitive resources.
+
+**Example:**
+An application at `https://app.example.com` may call `https://api.example.com` only when the API includes CORS headers that permit that origin.
