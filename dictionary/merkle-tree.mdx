@@ -1,0 +1,18 @@
+---
+title: "Merkle Tree"
+---
+
+A Merkle tree is a data structure that organizes data into a binary tree of cryptographic hashes. Each leaf contains the hash of a data block, while every parent node contains the hash of its child nodes. The single hash at the top is called the Merkle root.
+
+Merkle trees allow systems to verify whether a piece of data belongs to a larger dataset without storing or downloading every item. They are commonly used in blockchains, distributed systems, certificate transparency systems, and other applications that need efficient integrity verification.
+
+**Example:**
+If four records are represented by hashes `A`, `B`, `C`, and `D`, two parent hashes are created from pairs of leaves:
+
+```text
+AB = hash(A + B)
+CD = hash(C + D)
+Merkle root = hash(AB + CD)
+```
+
+Changing either `A`, `B`, `C`, or `D` will change the resulting Merkle root.
