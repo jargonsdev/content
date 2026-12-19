@@ -1,0 +1,10 @@
+---
+title: "Merkle Proof"
+---
+
+A Merkle proof is evidence that a specific data item belongs to a dataset represented by a Merkle root. It contains the item and the sibling hashes needed to reconstruct the root along the item's path through the tree.
+
+A verifier hashes the item and combines it with the provided sibling hashes in the correct order. If the reconstructed root matches the trusted root, the proof demonstrates membership and integrity under the same hash rules.
+
+**Example:**
+A blockchain client can verify that a transaction is included in a block using a transaction hash and a Merkle proof, without downloading every transaction.
